@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentiment-onnx-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sentiment-onnx
+  template:
+    metadata:
+      labels:
+        app: sentiment-onnx
+    spec:
+      containers:
+        - name: sentiment-api
+          image: advanced-ml-cd:latest
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "1000m"
+              memory: "2Gi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentiment-onnx-service
+spec:
+  selector:
+    app: sentiment-onnx
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
+  type: ClusterIP
